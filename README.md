@@ -33,10 +33,14 @@ src/ml_lifecycle_mcp/
                      # (timing, input shape, success/failure) as JSON lines
   server.py         # FastMCP server: registers `forecast_timeseries` as an
                      # MCP tool, wraps it with the audit logger
+  web.py             # Starlette app: a browser UI over the same model +
+                      # the same audit log, for demoing without an MCP client
+  static/            # index.html / style.css / app.js — the browser UI
 tests/
   test_forecasting.py  # model correctness + input validation
   test_audit.py        # logging behavior, including the failure path
   test_server.py        # the tool function as a client would call it
+  test_web.py            # the HTTP API as a browser would call it
 ```
 
 **Design choices worth knowing about, and their limitations:**
@@ -55,6 +59,12 @@ tests/
 - **One tool, on purpose.** This was scoped to be small and correct rather
   than broad. An NLP tool (sentiment/summarization) following the same
   pattern — typed wrapper, audited, tested — is the natural next addition.
+- **The web UI adds zero new dependencies.** `mcp` already pulls in
+  `starlette` and `uvicorn` transitively, so `web.py` uses those directly
+  instead of adding FastAPI on top. It shares the *same* `AuditLogger`
+  instance (same default log file) as the MCP server, so a call made from
+  Claude Desktop and a call made from the browser both show up in one
+  audit trail — the log shouldn't care which door a request came through.
 
 ## Setup
 
@@ -93,6 +103,19 @@ to `claude_desktop_config.json`:
 Then ask Claude something like: *"Forecast the next 5 points of
 [10, 12, 13, 15, 14, 17, 19, 20]"* — it will call `forecast_timeseries` and
 every call gets written to `audit_log.jsonl` in the working directory.
+
+## Running the web UI
+
+```bash
+python -m ml_lifecycle_mcp.web
+```
+
+Open `http://127.0.0.1:8000`. Paste a series, set a horizon, hit **run
+forecast** — you'll see the series plotted with the forecast segment and its
+80% confidence band, and the audit log panel underneath updates with every
+call. This is the same model and the same audit trail the MCP tool uses, just
+reachable without an MCP client — useful for a live demo when you don't want
+to depend on Claude Desktop being configured correctly in the room.
 
 ## Example
 

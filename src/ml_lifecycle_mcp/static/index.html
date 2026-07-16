@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ml-lifecycle-mcp — forecast console</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__dot" id="conn-dot" aria-hidden="true"></span>
+      <span class="topbar__title">ml-lifecycle-mcp</span>
+      <span class="topbar__subtitle">forecast console</span>
+    </div>
+    <div class="topbar__meta">holt-winters · shared audit trail · localhost:8000</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel panel--form" aria-label="Forecast input">
+      <h2 class="panel__title">01 · input</h2>
+
+      <label class="field">
+        <span class="field__label">series (comma-separated)</span>
+        <textarea id="values" class="field__input field__input--mono" rows="4"
+          >10, 12, 13, 12, 15, 16, 18, 17, 19, 21, 20, 23</textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">horizon</span>
+          <input id="horizon" class="field__input field__input--mono" type="number" min="1" value="4" />
+        </label>
+        <label class="field">
+          <span class="field__label">seasonal periods <span class="field__optional">optional</span></span>
+          <input id="seasonal" class="field__input field__input--mono" type="number" min="2" placeholder="—" />
+        </label>
+      </div>
+
+      <button id="run" class="run-btn" type="button">
+        <span class="run-btn__label">run forecast</span>
+        <span class="run-btn__key">⏎</span>
+      </button>
+
+      <p id="error" class="error" hidden></p>
+
+      <dl class="result" id="result" hidden>
+        <div class="result__row">
+          <dt>method</dt>
+          <dd id="result-method">—</dd>
+        </div>
+        <div class="result__row">
+          <dt>forecast</dt>
+          <dd id="result-forecast">—</dd>
+        </div>
+        <div class="result__row">
+          <dt>80% interval</dt>
+          <dd id="result-interval">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="panel panel--chart" aria-label="Forecast chart">
+      <h2 class="panel__title">02 · series</h2>
+      <div class="chart-wrap">
+        <canvas id="chart" width="900" height="360"></canvas>
+        <p class="chart-empty" id="chart-empty">run a forecast to see it plotted here</p>
+      </div>
+      <div class="legend">
+        <span class="legend__item"><i class="legend__swatch legend__swatch--history"></i>history</span>
+        <span class="legend__item"><i class="legend__swatch legend__swatch--forecast"></i>forecast</span>
+        <span class="legend__item"><i class="legend__swatch legend__swatch--band"></i>80% interval</span>
+      </div>
+    </section>
+
+    <section class="panel panel--log" aria-label="Audit log">
+      <h2 class="panel__title">03 · audit trail <span class="panel__hint">shared by MCP + web calls</span></h2>
+      <div class="log" id="log">
+        <p class="log__empty" id="log-empty">no calls recorded yet</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

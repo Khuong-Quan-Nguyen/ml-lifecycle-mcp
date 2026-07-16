@@ -14,12 +14,19 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 
+[project.scripts]
+ml-lifecycle-mcp = "ml_lifecycle_mcp.server:main"
+ml-lifecycle-web = "ml_lifecycle_mcp.web:main"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+ml_lifecycle_mcp = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
